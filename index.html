@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>FM코리아 카드 생성기</title>
+
+<style>
+body { background:#111; color:white; text-align:center; font-family:'Malgun Gothic'; }
+.container { max-width:500px; margin:20px auto; }
+
+textarea { width:100%; height:100px; padding:10px; }
+input, select { width:100%; padding:10px; margin-top:5px; }
+
+button { padding:12px; margin-top:10px; cursor:pointer; }
+
+.preview { margin-top:20px; }
+.color-box { margin-top:10px; text-align:left; }
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🎰 카드 생성기</h2>
+
+<textarea id="raw" placeholder="잉여력 내역 복붙"></textarea>
+<input id="image" placeholder="이미지 URL">
+
+<input id="odds" placeholder="배당 입력 (예: 2.23)">
+<input id="record" placeholder="오늘 성적 (예: 1승)">
+<input id="mobileText" placeholder="하단 표시 문구 (예: 모바일용)">
+
+<div class="color-box">
+<label>💰 수익 색</label>
+<select id="winColor"></select>
+</div>
+
+<div class="color-box">
+<label>🎯 픽 색</label>
+<select id="pickColor"></select>
+</div>
+
+<div class="color-box">
+<label>🔴 버튼 색</label>
+<select id="btnColor"></select>
+</div>
+
+<div class="color-box">
+<label>🟡 테두리 색</label>
+<select id="borderColor"></select>
+</div>
+
+<button onclick="generate()">카드 생성</button>
+<button onclick="copyHTML()">HTML 복사</button>
+
+<div id="preview" class="preview"></div>
+
+</div>
+
+<script>
+
+const colors = [
+  {name:"🔴 빨강", value:"#ff0000"},
+  {name:"🟠 주황", value:"#ff7f00"},
+  {name:"🟡 노랑", value:"#ffff00"},
+  {name:"🟢 초록", value:"#00ff00"},
+  {name:"💎 민트", value:"#00ffff"},
+  {name:"☁️ 하늘", value:"#87ceeb"},
+  {name:"🔵 파랑", value:"#0000ff"},
+  {name:"🌌 남색", value:"#4b0082"},
+  {name:"🟣 보라", value:"#8b00ff"},
+  {name:"💖 핑크", value:"#ff69b4"},
+  {name:"✨ 골드", value:"#ffd700"},
+  {name:"⚪ 화이트", value:"#ffffff"},
+  {name:"⚫ 블랙", value:"#222222"}
+];
+
+["winColor","pickColor","btnColor","borderColor"].forEach(id=>{
+  let select = document.getElementById(id);
+  colors.forEach(c=>{
+    let option = document.createElement("option");
+    option.value = c.value;
+    option.textContent = c.name;
+    select.appendChild(option);
+  });
+});
+
+document.getElementById("winColor").value = "#00ff00";
+document.getElementById("pickColor").value = "#00ffff";
+document.getElementById("btnColor").value = "#ff0000";
+document.getElementById("borderColor").value = "#ffd700";
+
+let generatedHTML = "";
+
+function extractAmount(text) {
+  let match = text.match(/잉여력[:：]\s*(\d+)/);
+  return match ? match[1] : "";
+}
+
+function extract(text, key) {
+  let regex = new RegExp(key + "[:：]\\s*(.*)");
+  let match = text.match(regex);
+  return match ? match[1].trim() : "";
+}
+
+function generate() {
+
+  let raw = document.getElementById("raw").value;
+  let image = document.getElementById("image").value;
+  let odds = document.getElementById("odds").value;
+  let record = document.getElementById("record").value;
+  let mobileText = document.getElementById("mobileText").value;
+
+  let winColor = document.getElementById("winColor").value;
+  let pickColor = document.getElementById("pickColor").value;
+  let btnColor = document.getElementById("btnColor").value;
+  let borderColor = document.getElementById("borderColor").value;
+
+  let amount = extractAmount(raw);
+  let pick = extract(raw, "선택");
+  let link = extract(raw, "링크");
+  let content = extract(raw, "내용");
+
+  generatedHTML = `
+<center>
+
+<table style="width:100%;max-width:480px;border:4px solid ${borderColor};background:#0f1011;border-collapse:collapse;">
+
+<tr>
+<td colspan="2" style="padding:10px;border-bottom:2px solid red;text-align:center;">
+🎰 🍒 🍋 <b style="color:red;">JACKPOT</b>
+</td>
+</tr>
+
+<tr>
+<td colspan="2" style="padding:10px;text-align:center;border-bottom:2px solid ${borderColor};">
+<span style="color:${winColor};font-weight:bold;">+ ${amount} ING</span>
+</td>
+</tr>
+
+<tr>
+
+<td style="width:45%;padding:8px;">
+<img src="${image}" style="width:100%;height:160px;object-fit:cover;">
+</td>
+
+<td style="width:55%;padding:8px;vertical-align:top;">
+
+<div style="background:#252e35;color:#c9e0df;padding:6px;text-align:center;font-size:12px;">
+BOOKIE 🤖
+</div>
+
+<div style="background:#fff;color:#111;padding:8px;text-align:center;font-size:12px;margin-top:5px;">
+<b>${content}</b>
+</div>
+
+<div style="border:2px solid ${pickColor};padding:6px;color:${pickColor};text-align:center;font-size:12px;margin-top:6px;">
+[${pick}] 🎯
+</div>
+
+<table style="width:100%;margin-top:6px;">
+<tr>
+<td style="background:${btnColor};text-align:center;padding:10px;">
+<a href="${link}" target="_blank"
+style="color:white;font-weight:bold;text-decoration:none;display:block;">
+👉 인증
+</a>
+</td>
+</tr>
+</table>
+
+<div style="margin-top:10px;"></div>
+
+<div style="border:1px solid #ffd700;color:#ffd700;padding:6px;text-align:center;font-size:12px;">
+배당: ${odds}
+</div>
+
+<div style="border:1px solid #00ff00;color:#00ff00;padding:6px;text-align:center;font-size:12px;margin-top:4px;">
+오늘 성적: ${record}
+</div>
+
+<div style="border:1px solid #aaa;color:#ccc;padding:6px;text-align:center;font-size:12px;margin-top:4px;">
+${mobileText}
+</div>
+
+</td>
+
+</tr>
+
+</table>
+
+</center>
+`;
+
+  document.getElementById("preview").innerHTML = generatedHTML;
+}
+
+function copyHTML() {
+  navigator.clipboard.writeText(generatedHTML);
+  alert("복사 완료 😎");
+}
+
+</script>
+
+</body>
+</html>
